@@ -6,6 +6,7 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.Settings
 import android.webkit.*
 import android.widget.EditText
@@ -72,6 +73,7 @@ class Bridge(private val c: Activity) {
         val s = Settings.Secure.getString(c.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: ""
         return s.contains(c.packageName + "/")
     }
+    @JavascriptInterface fun elapsed(): Long = SystemClock.elapsedRealtime()
     @JavascriptInterface fun openAccess() { c.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
     @JavascriptInterface fun openBattery() { c.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
 }
