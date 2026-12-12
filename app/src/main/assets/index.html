@@ -1,1 +1,142 @@
-
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050a14">
+<title>SYSTEM</title>
+<style>
+:root{--bg:#050a14;--pn:#0b1526;--ln:#1c3a5e;--bl:#2ec5ff;--tx:#dcefff;--mu:#7f9bb8;--rd:#ff4560;--gr:#33f0a0;--gd:#ffc94d}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--tx);font:15px/1.45 "Trebuchet MS",system-ui,sans-serif}
+body{padding:env(safe-area-inset-top) 0 calc(70px + env(safe-area-inset-bottom))}
+#app{max-width:520px;margin:auto;padding:12px}
+.box{background:var(--pn);border:1px solid var(--ln);border-radius:4px;padding:12px;margin-bottom:12px;box-shadow:0 0 14px #2ec5ff14}
+h2{font-size:15px;font-weight:700;color:var(--bl);margin-bottom:8px;letter-spacing:.5px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.mu{color:var(--mu);font-size:13px}
+.big{font-size:44px;font-weight:800;line-height:1;color:var(--bl);text-shadow:0 0 14px var(--bl)}
+.bar{height:10px;background:#0d2038;border:1px solid var(--ln);margin:6px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#1b7fb0,var(--bl))}
+button{background:#0f2a47;color:var(--tx);border:1px solid var(--bl);border-radius:3px;padding:8px 12px;font:inherit;font-weight:700}
+button.r{border-color:var(--rd);color:var(--rd);background:#2a0d15}
+button.g{border-color:var(--gr);color:var(--gr);background:#0a2a1e}
+button.s{padding:4px 8px;font-size:13px}
+input,select{background:#08111f;color:var(--tx);border:1px solid var(--ln);border-radius:3px;padding:8px;font:inherit;width:100%}
+.it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #12263f}
+.it:last-child{border:0}
+.dn{opacity:.45;text-decoration:line-through}
+.st{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st div{border:1px solid var(--ln);padding:8px;text-align:center}
+.st b{display:block;font-size:22px;color:var(--gd)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#070f1d;border-top:1px solid var(--bl);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;border:0;border-radius:0;background:none;color:var(--mu);padding:12px 2px;font-size:12px}
+nav button.on{color:var(--bl);box-shadow:inset 0 3px var(--bl)}
+#bn{background:#2a0d15;border:1px solid var(--rd);color:var(--rd);padding:10px;margin-bottom:12px;font-weight:700}
+#ts{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#0b2a44;border:1px solid var(--bl);padding:10px 16px;z-index:9;display:none;max-width:90%;text-align:center}
+.pl{color:var(--gr)}.mi{color:var(--rd)}
+@media(prefers-reduced-motion:no-preference){#ts{animation:p .3s}@keyframes p{from{opacity:0}to{opacity:1}}}
+.ring{width:84px;height:84px;border-radius:50%;background:conic-gradient(var(--bl) calc(var(--p)*1%),#0d2038 0);display:grid;place-items:center;flex:none}.ring b{width:66px;height:66px;border-radius:50%;background:var(--pn);display:grid;place-items:center;font-size:24px;color:var(--bl)}body{background-image:linear-gradient(#0e1f3611 1px,transparent 1px),linear-gradient(90deg,#0e1f3611 1px,transparent 1px);background-size:28px 28px}
+</style>
+</head>
+<body>
+<div id="ts"></div>
+<div id="app"></div>
+<nav id="nv"></nav>
+<script>
+const K='sys_v1',$=s=>document.querySelector(s),D=()=>new Date().toLocaleDateString('en-CA');
+const TB=[['st','Status'],['q','Quest'],['fc','Focus'],['mn','Paisa'],['sx','Stats'],['sh','Shop']];
+const CAT={STR:'Physical',INT:'Mental',VIT:'Health',WLT:'Paisa'};
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+S=S||{xp:0,lvl:1,coins:0,st:{STR:1,INT:1,VIT:1,WLT:1},
+q:[{id:1,t:'50 Pushups',c:'STR',time:'07:00',xp:20},{id:2,t:'30 min padhai / skill',c:'INT',time:'10:00',xp:20},{id:3,t:'3L paani + 10k steps',c:'VIT',time:'18:00',xp:15},{id:4,t:'Aaj ka kharcha likho',c:'WLT',time:'21:30',xp:10}],
+b:[{id:1,app:'Instagram',pkg:'com.instagram.android',f:'09:00',to:'18:00'},{id:2,app:'YouTube',pkg:'com.google.android.youtube',f:'22:00',to:'23:59'}],
+f:[],r:[{n:'1 ghanta gaming',c:50},{n:'Favourite khana',c:80}],
+p:['30 squats','20 min walk','Thanda paani se nahana','Phone 1 ghanta door'],lg:{},ld:D(),fired:{},viol:0};
+const N=window.Native||null;let APPS=[];try{APPS=N?JSON.parse(N.apps()):[]}catch(e){}
+function sync(){if(!N)return;try{N.setBlocks(JSON.stringify(S.b),!!S.strict);N.setAlarms(JSON.stringify(S.q.filter(q=>q.time).map(q=>({id:q.id%1000000,t:q.t,time:q.time,dn:q.dn||''}))))}catch(e){}}
+const save=()=>{localStorage.setItem(K,JSON.stringify(S));sync()};
+function cheat(m,xp){S.xp=Math.max(0,S.xp-xp);S.coins=Math.max(0,S.coins-xp/2);S.viol++;(S.cl=S.cl||[]).push({t:Date.now(),m});save();toast('CHEATING PAKDA GAYA: '+m+' | XP -'+xp)}
+function guard(){const now=Date.now();if(S.seen&&now<S.seen-120000)cheat('Phone ka time peeche kiya',40);S.seen=Math.max(S.seen||0,now);
+ if(N){try{JSON.parse(N.attempts()).forEach(a=>cheat(a.app+' kholne ki koshish',20));const on=N.guardOn();if(S.gon&&!on)cheat('Guard service band ki',50);S.gon=on}catch(e){}}}
+const rk=()=>S.lvl<5?'E':S.lvl<10?'D':S.lvl<20?'C':S.lvl<30?'B':S.lvl<45?'A':'S';
+const need=()=>S.lvl*100,pick=()=>S.p.length?S.p[Math.floor(Math.random()*S.p.length)]:'Koi punishment set nahi hai';
+const lg=d=>S.lg[d]=S.lg[d]||{xp:0,m:0};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let tab='st';
+function toast(m){const t=$('#ts');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',3500)}
+function addXP(n,c){S.xp+=n;lg(D()).xp+=n;if(c)S.st[c]++;while(S.xp>=need()){S.xp-=need();S.lvl++;toast('LEVEL UP! Ab level '+S.lvl)}save()}
+function roll(){if(S.ld===D())return;const m=S.q.filter(x=>x.dn!==S.ld).length;lg(S.ld).m=m;
+ if(m){S.xp=Math.max(0,S.xp-m*10);S.coins=Math.max(0,S.coins-m*5);alert('PENALTY! Kal '+m+' quest miss hue. XP -'+m*10+', Coins -'+m*5+'\nPunishment: '+pick())}
+ S.ld=D();S.fired={};save()}
+function beep(){try{const a=new AudioContext(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();a.close()},700)}catch(e){}if(navigator.vibrate)navigator.vibrate([300,150,300])}
+function ping(t){beep();toast(t);try{if(Notification.permission==='granted')new Notification('SYSTEM',{body:t})}catch(e){}}
+const hm=()=>{const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')};
+const inWin=b=>{const n=hm();return b.f<=b.to?(n>=b.f&&n<=b.to):(n>=b.f||n<=b.to)};
+function tick(){guard();roll();const n=hm();
+ S.q.forEach(q=>{const k='q'+q.id;if(q.time===n&&q.dn!==D()&&!S.fired[k]){S.fired[k]=1;ping('ALARM: '+q.t+' ka time ho gaya!')}});
+ S.b.forEach(b=>{const k='b'+b.id;if(b.f===n&&!S.fired[k]){S.fired[k]=1;ping(b.app+' ab BAND hai till '+b.to+'. Door raho!')}});
+ save();if(tab==='fc'||tab==='st')R()}
+const ask=(m,d)=>{const v=prompt(m,d||'');return v===null?null:v.trim()};
+const bd=m=>{const v=ask(m);return v===null?null:v};
+function done(id){const q=S.q.find(x=>x.id===id);if(q.dn===D())return;q.dn=D();S.coins+=q.xp/2;addXP(q.xp,q.c);toast('Quest complete! +'+q.xp+' XP, +'+q.xp/2+' coins');R()}
+function addQ(){const t=ask('Quest ka naam?');if(!t)return;const c=ask('Type likho: STR (physical) / INT (mental) / VIT (health) / WLT (paisa)','STR').toUpperCase();
+ const time=ask('Alarm time (HH:MM, 24 ghanta). Khali = alarm nahi','08:00');const xp=parseInt(ask('XP kitna? (10-50)','20'))||20;
+ S.q.push({id:Date.now(),t,c:CAT[c]?c:'STR',time:/^\d\d:\d\d$/.test(time)?time:'',xp});save();R()}
+function delQ(id){if(confirm('Delete karne par 10 coins katenge. Pakka?')){S.coins=Math.max(0,S.coins-10);S.q=S.q.filter(x=>x.id!==id);save();R()}}
+function addB(){const v=$('#ba').value.split('|');if(!v[0])return toast('App chuno');S.b.push({id:Date.now(),pkg:v[0],app:v[1]||v[0],f:$('#bf').value,to:$('#bt').value});save();R()}
+function delB(id){if(S.b.find(x=>x.id===id&&inWin(x)))return cheat('Active lock hatane ki koshish',30);S.b=S.b.filter(x=>x.id!==id);save();R()}
+function viol(app){S.viol++;S.xp=Math.max(0,S.xp-20);S.coins=Math.max(0,S.coins-10);save();alert('Honest rehne ka shukriya. '+app+' use kiya.\nPenalty: XP -20, Coins -10\nPunishment: '+pick());R()}
+function addF(type){const amt=parseFloat($('#fa').value),note=$('#fn').value.trim();if(!amt||amt<=0)return toast('Sahi amount daalo');
+ S.f.push({d:D(),type,amt,note});if(type==='in')addXP(Math.min(30,Math.ceil(amt/100)),'WLT');save();R()}
+function delF(i){S.f.splice(i,1);save();R()}
+function addR(){const n=ask('Reward ka naam?');if(!n)return;const c=parseInt(ask('Kitne coins?','50'))||50;S.r.push({n,c});save();R()}
+function buy(i){const r=S.r[i];if(S.coins<r.c)return toast('Coins kam hain! Quest karo.');S.coins-=r.c;save();toast('Reward unlock: '+r.n);R()}
+function delR(i){S.r.splice(i,1);save();R()}
+function addP(){const n=ask('Punishment likho (jaise 50 situps)');if(n){S.p.push(n);save();R()}}
+function delP(i){S.p.splice(i,1);save();R()}
+function notif(){try{Notification.requestPermission().then(()=>toast('Notification ready'))}catch(e){toast('APK me notification already ON hai')}}
+function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='system-backup-'+D()+'.json';a.click()}
+function imp(){const i=document.createElement('input');i.type='file';i.onchange=()=>{const r=new FileReader();r.onload=()=>{try{S=JSON.parse(r.result);save();R();toast('Backup restore ho gaya')}catch(e){toast('File galat hai')}};r.readAsText(i.files[0])};i.click()}
+function reset(){if(confirm('Sab data delete ho jayega. Pakka?')){localStorage.removeItem(K);location.reload()}}
+const sumF=(days,type)=>{const lim=new Date();lim.setDate(lim.getDate()-days+1);const l=lim.toLocaleDateString('en-CA');return S.f.filter(x=>x.type===type&&x.d>=l).reduce((a,x)=>a+x.amt,0)};
+function bars(vals,labs,col){const mx=Math.max(1,...vals),w=300/vals.length;
+ return '<svg viewBox="0 0 300 110" width="100%">'+vals.map((v,i)=>{const h=v/mx*80;return '<rect x="'+(i*w+6)+'" y="'+(90-h)+'" width="'+(w-12)+'" height="'+h+'" fill="'+col+'"/><text x="'+(i*w+w/2)+'" y="104" font-size="9" fill="#7f9bb8" text-anchor="middle">'+labs[i]+'</text><text x="'+(i*w+w/2)+'" y="'+(86-h)+'" font-size="9" fill="#dcefff" text-anchor="middle">'+Math.round(v)+'</text>'}).join('')+'</svg>'}
+function days7(){const a=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);a.push(d.toLocaleDateString('en-CA'))}return a}
+const V={
+st(){const dn=S.q.filter(x=>x.dn===D()).length,ac=S.b.filter(inWin),bad=(S.cl||[]).filter(x=>new Date(x.t).toLocaleDateString('en-CA')===D()).length,sc=Math.max(0,Math.min(100,Math.round(dn/Math.max(1,S.q.length)*100-bad*15)));
+ return (ac.length?'<div id="bn">FOCUS MODE: '+ac.map(b=>esc(b.app)).join(', ')+' abhi band hai!</div>':'')+
+ '<div class="box"><div class="row"><div><div class="mu">PLAYER</div><div class="big">Lv '+S.lvl+'</div></div><div style="text-align:right"><div class="mu">RANK</div><div class="big">'+rk()+'</div></div></div>'+
+ '<div class="bar"><i style="width:'+S.xp/need()*100+'%"></i></div><div class="row mu"><span>XP '+S.xp+' / '+need()+'</span><span>Coins: '+S.coins+'</span></div></div>'+
+ '<div class="box row"><div class="ring" style="--p:'+sc+'"><b>'+sc+'</b></div><div style="flex:1;padding-left:14px"><h2>DISCIPLINE SCORE</h2><div class="mu">'+(sc>=80?'System: Tum sahi raste par ho.':sc>=40?'System: Aur mehnat chahiye.':'System: Aaj tum peeche ho. Quest karo!')+'</div><div class="mu">Aaj cheating: '+bad+'</div></div></div>'+
+ '<div class="box"><h2>STATS</h2><div class="st"><div>Strength<b>'+S.st.STR+'</b></div><div>Intelligence<b>'+S.st.INT+'</b></div><div>Vitality<b>'+S.st.VIT+'</b></div><div>Wealth<b>'+S.st.WLT+'</b></div></div></div>'+
+ '<div class="box"><h2>AAJ KA HAAL</h2><div class="row"><span>Quests done</span><b>'+dn+' / '+S.q.length+'</b></div><div class="row"><span>Aaj ki kamai</span><b class="pl">+'+sumF(1,'in')+'</b></div><div class="row"><span>Aaj ka kharcha</span><b class="mi">-'+sumF(1,'out')+'</b></div><div class="row"><span>Focus violations (total)</span><b>'+S.viol+'</b></div></div>'+
+ '<div class="box"><h2>SETTINGS</h2><div class="row"><button class="s" onclick="notif()">Notification ON</button><button class="s" onclick="exp()">Backup</button><button class="s" onclick="imp()">Restore</button><button class="s r" onclick="reset()">Reset</button></div></div>'},
+q(){return '<div class="box"><div class="row"><h2>DAILY QUESTS</h2><button class="s" onclick="addQ()">+ Naya</button></div>'+
+ (S.q.map(q=>'<div class="it"><div class="'+(q.dn===D()?'dn':'')+'"><b>'+esc(q.t)+'</b><div class="mu">'+CAT[q.c]+' | +'+q.xp+' XP'+(q.time?' | Alarm '+q.time:'')+'</div></div><div class="row">'+(q.dn===D()?'<span class="pl">Done</span>':'<button class="s g" onclick="done('+q.id+')">Done</button>')+'<button class="s r" onclick="delQ('+q.id+')">X</button></div></div>').join('')||'<p class="mu">Koi quest nahi. Naya add karo.</p>')+
+ '</div><p class="mu">Raat tak complete nahi kiya to agle din penalty milegi.</p>'},
+fc(){const on=N&&N.guardOn(),opts=APPS.map(a=>'<option value="'+esc(a[1])+'|'+esc(a[0])+'">'+esc(a[0])+'</option>').join('');
+ return '<div class="box"><h2>PHONE GUARD</h2>'+(N?'<div class="row"><span>Auto-lock service</span><b class="'+(on?'pl':'mi')+'">'+(on?'ON':'OFF')+'</b></div>'+(on?'':'<button style="width:100%;margin:8px 0" onclick="N.openAccess()">Guard ON karo</button>')+'<div class="row" style="margin-top:8px"><span>Strict mode (lock time me Settings bhi band)</span><button class="s '+(S.strict?'g':'')+'" onclick="S.strict=!S.strict;save();R()">'+(S.strict?'ON':'OFF')+'</button></div><button class="s" style="margin-top:8px" onclick="N.openBattery()">Battery restriction hatao</button>':'<p class="mu">Asli lock sirf APK me chalta hai.</p>')+'</div>'+
+ '<div class="box"><h2>APP LOCK ADD</h2><select id="ba">'+opts+'</select><div class="row" style="margin-top:8px"><input id="bf" type="time" value="09:00"><input id="bt" type="time" value="18:00"></div><button style="width:100%;margin-top:8px" onclick="addB()">Lock lagao</button></div>'+
+ '<div class="box"><h2>LOCKED APPS</h2>'+(S.b.map(b=>'<div class="it"><div><b>'+esc(b.app)+'</b> '+(inWin(b)?'<span class="mi">BAND ABHI</span>':'')+'<div class="mu">'+b.f+' se '+b.to+'</div></div><button class="s" onclick="delB('+b.id+')">X</button></div>').join('')||'<p class="mu">Koi app lock nahi.</p>')+'</div>'+
+ '<div class="box"><h2>CHEAT LOG</h2>'+((S.cl||[]).slice(-15).reverse().map(x=>'<div class="it"><span class="mi">'+esc(x.m)+'</span><span class="mu">'+new Date(x.t).toLocaleString()+'</span></div>').join('')||'<p class="pl">Abhi tak clean record.</p>')+'</div>'},
+mn(){return '<div class="box"><h2>PAISA ENTRY</h2><input id="fa" type="number" inputmode="decimal" placeholder="Amount"><div style="height:8px"></div><input id="fn" placeholder="Kis liye? (salary, khana, travel...)"><div class="row" style="margin-top:8px"><button class="g" style="flex:1" onclick="addF(\'in\')">+ Kamai</button><button class="r" style="flex:1" onclick="addF(\'out\')">- Kharcha</button></div></div>'+
+ '<div class="box"><h2>SUMMARY</h2>'+[['Aaj',1],['Is hafte (7 din)',7],['Is mahine (30 din)',30]].map(a=>{const i=sumF(a[1],'in'),o=sumF(a[1],'out');return '<div class="it"><div><b>'+a[0]+'</b><div class="mu">Kamai '+i+' | Kharcha '+o+'</div></div><b class="'+(i-o>=0?'pl':'mi')+'">'+(i-o)+'</b></div>'}).join('')+'</div>'+
+ '<div class="box"><h2>HISTORY</h2>'+(S.f.map((x,i)=>'<div class="it"><div>'+esc(x.note||'-')+'<div class="mu">'+x.d+'</div></div><div class="row"><b class="'+(x.type==='in'?'pl':'mi')+'">'+(x.type==='in'?'+':'-')+x.amt+'</b><button class="s" onclick="delF('+i+')">X</button></div></div>').reverse().slice(0,25).join('')||'<p class="mu">Abhi koi entry nahi.</p>')+'</div>'},
+sx(){const d=days7(),l=d.map(x=>x.slice(8)),sf=(x,t)=>S.f.filter(e=>e.d===x&&e.type===t).reduce((a,e)=>a+e.amt,0);
+ const tot=S.f.reduce((a,x)=>a+(x.type==='in'?x.amt:-x.amt),0);
+ return '<div class="box"><h2>XP (pichle 7 din)</h2>'+bars(d.map(x=>(S.lg[x]||{xp:0}).xp),l,'#2ec5ff')+'</div>'+
+ '<div class="box"><h2>QUEST MISS (7 din)</h2>'+bars(d.map(x=>(S.lg[x]||{m:0}).m),l,'#ff4560')+'</div>'+
+ '<div class="box"><h2>KAMAI (7 din)</h2>'+bars(d.map(x=>sf(x,'in')),l,'#33f0a0')+'</div>'+
+ '<div class="box"><h2>KHARCHA (7 din)</h2>'+bars(d.map(x=>sf(x,'out')),l,'#ffc94d')+'</div>'+
+ '<div class="box"><div class="row"><span>Total savings (all time)</span><b class="'+(tot>=0?'pl':'mi')+'">'+tot+'</b></div></div>'},
+sh(){return '<div class="box"><div class="row"><h2>REWARD SHOP</h2><button class="s" onclick="addR()">+ Reward</button></div><p class="mu">Tumhare coins: <b>'+S.coins+'</b></p>'+
+ (S.r.map((r,i)=>'<div class="it"><div><b>'+esc(r.n)+'</b><div class="mu">'+r.c+' coins</div></div><div class="row"><button class="s g" onclick="buy('+i+')">Lo</button><button class="s" onclick="delR('+i+')">X</button></div></div>').join(''))+'</div>'+
+ '<div class="box"><div class="row"><h2>PUNISHMENT LIST</h2><button class="s" onclick="addP()">+ Add</button></div>'+
+ (S.p.map((p,i)=>'<div class="it"><span>'+esc(p)+'</span><button class="s" onclick="delP('+i+')">X</button></div>').join(''))+'<p class="mu">Quest miss ya focus violation par inme se random punishment aayegi.</p></div>'}
+};
+function R(){const y=scrollY;$('#app').innerHTML=V[tab]();$('#nv').innerHTML=TB.map(t=>'<button class="'+(t[0]===tab?'on':'')+'" onclick="tab=\''+t[0]+'\';R();scrollTo(0,0)">'+t[1]+'</button>').join('');scrollTo(0,y)}
+guard();sync();roll();R();document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});setInterval(()=>{if(!document.activeElement||!/INPUT|SELECT/.test(document.activeElement.tagName))tick();else{const n=hm();S.q.forEach(q=>{if(q.time===n&&q.dn!==D()&&!S.fired['q'+q.id]){S.fired['q'+q.id]=1;ping('ALARM: '+q.t)}})}},20000);
+</script>
+</body>
+</html>
