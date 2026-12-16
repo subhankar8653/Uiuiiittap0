@@ -44,24 +44,27 @@ nav button span{display:block;font-size:22px}nav button.on{color:var(--ac)}
 #sh .bg{position:absolute;inset:0;background:#000b}
 #sh .pn{position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:auto;background:var(--c1);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:10px;max-height:85%;overflow:auto}
 #ts{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);background:var(--c2);border:1px solid var(--ac);border-radius:14px;padding:10px 16px;z-index:30;display:none;max-width:90%;text-align:center;font-weight:700}
+.lst{max-height:210px;overflow:auto;border:1px solid var(--ln);border-radius:12px}.ap{display:flex;justify-content:space-between;padding:13px 12px;border-bottom:1px solid var(--ln)}.ap.on{background:var(--c2);color:var(--ac);font-weight:700}
+.pill{background:var(--c2);color:var(--ac);border-radius:8px;padding:1px 7px;font-size:11px;font-weight:700}.pill.b{color:var(--bad)}.sb{display:grid;grid-template-columns:40px 1fr 28px;gap:8px;align-items:center;margin:7px 0;font-size:13px;color:var(--mu)}.sb b{color:var(--gd);text-align:right}
 </style>
 </head>
 <body>
 <div id="ts"></div><div id="app"></div><div id="sh"></div><nav id="nv"></nav>
 <script>
 const K='sys_v1',$=s=>document.querySelector(s),D=()=>new Date().toLocaleDateString('en-CA');
-const CAT={STR:['💪','Body'],INT:['🧠','Dimaag'],VIT:['❤️','Health'],WLT:['💰','Paisa']};
+const CAT={STR:['💪','Body'],INT:['🧠','Skill'],CAP:['💰','Paisa'],INF:['🤝','Network'],LEV:['⚙️','System'],WIL:['🔥','Discipline'],STL:['🎯','Focus']},ST=['STR','INT','CAP','INF','LEV','WIL','STL'];
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
-S=S||{xp:0,lvl:1,coins:0,st:{STR:1,INT:1,VIT:1,WLT:1},
-q:[{id:1,t:'Exercise 30 min',c:'STR',time:'07:00',mins:30},{id:2,t:'Padhai / skill 45 min',c:'INT',time:'10:00',mins:45},{id:3,t:'Walk + paani 20 min',c:'VIT',time:'18:00',mins:20},{id:4,t:'Aaj ka kharcha likho',c:'WLT',time:'21:30',mins:5}],
-b:[],f:[],r:[{n:'1 ghanta gaming',c:50},{n:'Favourite khana',c:80}],p:['30 squats','20 min walk','Thanda paani se nahana','Phone 1 ghanta door'],lg:{},ld:D(),fired:{},viol:0};
-S.cl=S.cl||[];S.run=S.run||null;
-S.q.forEach(q=>{if(!q.mins)q.mins=Math.max(5,Math.round((q.xp||20)*1.5))});
+S=S||{xp:0,lvl:1,coins:0,st:{STR:10,INT:10,CAP:10,INF:10,LEV:10,WIL:10,STL:10},q:[],b:[],f:[],r:[{n:'1 ghanta gaming',c:50},{n:'Favourite khana',c:80}],p:['30 squats','20 min walk','Thanda paani se nahana','Phone 1 ghanta door'],lg:{},ld:D(),fired:{},viol:0};
+S.cl=S.cl||[];S.tt=S.tt||[];S.jr=S.jr||{};S.sn=S.sn||{};S.run=S.run||null;S.streak=S.streak||0;S.best=S.best||0;
+if(S.st.WLT!==undefined){S.st.CAP=S.st.WLT;S.st.WIL=S.st.VIT;delete S.st.WLT;delete S.st.VIT}
+ST.forEach(k=>{if(S.st[k]===undefined)S.st[k]=10});
+S.q.forEach(q=>{if(!q.mins&&!q.auto&&q.k!=='B')q.mins=Math.max(5,Math.round((q.xp||20)*1.5));if(!q.k)q.k='M';if(q.c==='WLT')q.c='CAP';if(q.c==='VIT')q.c='WIL'});
 const N=window.Native||null,el=()=>N?N.elapsed():Date.now();
 let APPS=[];try{APPS=N?JSON.parse(N.apps()):[]}catch(e){}
 if(!APPS.length)APPS=[['Instagram','com.instagram.android'],['YouTube','com.google.android.youtube'],['Facebook','com.facebook.katana'],['Snapchat','com.snapchat.android'],['WhatsApp','com.whatsapp']];
-const XP=q=>Math.max(10,Math.round(q.mins*.7)),need=()=>S.lvl*100;
-const rk=()=>S.lvl<5?'E':S.lvl<10?'D':S.lvl<20?'C':S.lvl<30?'B':S.lvl<45?'A':'S';
+const POP=['com.instagram.android','com.google.android.youtube','com.snapchat.android','com.facebook.katana','com.whatsapp','com.twitter.android','org.telegram.messenger'];APPS.sort((a,b)=>POP.includes(b[1])-POP.includes(a[1]));
+const mn=q=>q.sc?Math.min(q.mins*2,Math.round(q.mins*(1+(S.lvl-1)*.04)/5)*5):q.mins,XP=q=>q.xp||Math.max(10,Math.round(mn(q)*.7)),need=()=>S.lvl*100;
+const ttl=()=>S.lvl<5?'Awakened':S.lvl<10?'Operator':S.lvl<20?'Architect':'Sovereign';
 const pick=()=>S.p.length?S.p[Math.floor(Math.random()*S.p.length)]:'Koi punishment set nahi';
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const lg=d=>S.lg[d]=S.lg[d]||{xp:0,m:0};
@@ -72,35 +75,99 @@ const save=()=>{localStorage.setItem(K,JSON.stringify(S));sync()};
 function toast(m){const t=$('#ts');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',3500)}
 function beep(){try{const a=new AudioContext(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();a.close()},600)}catch(e){}if(navigator.vibrate)navigator.vibrate([300,150,300])}
 function ping(t){beep();toast(t)}
-function addXP(n,c){S.xp+=n;lg(D()).xp+=n;if(c)S.st[c]++;while(S.xp>=need()){S.xp-=need();S.lvl++;toast('LEVEL UP! Ab level '+S.lvl)}save()}
-function cheat(m,xp){S.xp=Math.max(0,S.xp-xp);S.coins=Math.max(0,S.coins-Math.round(xp/2));S.viol++;S.cl.push({t:Date.now(),m});save();ping('CHEATING PAKDA GAYA: '+m+' | XP -'+xp)}
+function addXP(n,c,b){S.xp+=n;lg(D()).xp+=n;if(c)bump(c,b||1);lvlUp();chkT();save()}
+const clamp=v=>Math.max(0,Math.min(100,v)),bump=(k,d)=>{S.st[k]=clamp((S.st[k]||0)+d)};
+function sysT(t,m){toast('[SYSTEM — '+t+'] '+m)}
+function lvlUp(){while(S.xp>=need()){S.xp-=need();S.lvl++;sysT('LEVEL UP','Ab level '+S.lvl+' · '+ttl())}}
+const inv=()=>S.f.filter(x=>x.type==='inv').reduce((a,x)=>a+x.amt,0);
+function chkT(){const c={Grinder:S.best>=7,'Iron Will':S.best>=30,Operator:inv()>=10000,Architect:S.lvl>=10,Sovereign:S.lvl>=20};Object.keys(c).forEach(k=>{if(c[k]&&!S.tt.includes(k)){S.tt.push(k);sysT('TITLE UNLOCKED',k)}})}
+function cheat(m,xp){S.xp=Math.max(0,S.xp-xp);S.coins=Math.max(0,S.coins-Math.round(xp/2));bump('STL',-3);if(xp>=40)bump('WIL',-3);S.viol++;S.cl.push({t:Date.now(),m});save();beep();sysT('PENALTY',m+' | XP -'+xp+', STL -3')}
+const dayDiff=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5),prevD=()=>{const d=new Date();d.setDate(d.getDate()-1);return d.toLocaleDateString('en-CA')};
+const dayF=(d,t)=>S.f.filter(x=>x.d===d&&x.type===t).reduce((a,x)=>a+x.amt,0),invOk=d=>{const i=dayF(d,'in');return i>0&&dayF(d,'inv')>=i*.3};
+const isMain=q=>(q.k||'M')==='M',req=(q,d)=>isMain(q)&&(q.auto!=='inv'||dayF(d,'in')>0);
+const wkKey=()=>{const d=new Date(),t=new Date(d.getFullYear(),0,1);return d.getFullYear()+'-'+Math.floor(((d-t)/864e5+t.getDay())/7)};
 function guard(){const now=Date.now();if(S.seen&&now<S.seen-120000)cheat('Phone ka time peeche kiya',40);S.seen=Math.max(S.seen||0,now);
  if(N){try{JSON.parse(N.attempts()).forEach(a=>cheat(a.app+' kholne ki koshish',20));const on=N.guardOn();if(S.gon&&!on)cheat('Guard service band ki',50);S.gon=on}catch(e){}}}
-function roll(){if(S.ld===D())return;const m=S.q.filter(x=>x.dn!==S.ld).length;lg(S.ld).m=m;
- if(m){S.xp=Math.max(0,S.xp-m*10);S.coins=Math.max(0,S.coins-m*5);alert('PENALTY! Kal '+m+' quest adhoore the. XP -'+m*10+', Coins -'+m*5+'\nPunishment: '+pick())}
- S.b=S.b.filter(b=>!b.once||b.once===D());S.run=null;S.ld=D();S.fired={};save()}
+function roll(){if(S.ld===D())return;
+ const gap=Math.max(0,dayDiff(S.ld,D())-1),mq=S.q.filter(q=>req(q,S.ld)),m=mq.filter(q=>q.dn!==S.ld).length;lg(S.ld).m=m;S.sn[S.ld]={...S.st};
+ let msg='',bad=0;
+ if(mq.length&&!m&&!gap){S.streak++;S.best=Math.max(S.best,S.streak);if(S.streak%7===0){S.xp+=100;msg+='Streak '+S.streak+' din! Bonus +100 XP. '}}else if(m||gap)S.streak=0;
+ if(m){bad=1;S.xp=Math.max(0,S.xp-m*10);S.coins=Math.max(0,S.coins-m*5);bump('WIL',-2*m);msg+='Kal '+m+' main quest adhoore. XP -'+m*10+', WIL -'+2*m+'. '}
+ if(gap){bad=1;S.xp=Math.max(0,S.xp-gap*15);bump('WIL',-2*gap);msg+=gap+' din skip kiya. XP -'+gap*15+'. '}
+ S.q.filter(q=>q.k==='B'&&!q.fin&&q.due<D()).forEach(q=>{bad=1;S.xp=Math.max(0,S.xp-30);bump('WIL',-3);msg+='BOSS "'+q.t+'" fail. XP -30. '});
+ S.q=S.q.filter(q=>!(q.k==='B'&&(q.fin||q.due<D()))&&!(q.tmp&&q.tmp!==D()));
+ S.b=S.b.filter(b=>!b.once||b.once===D());S.run=null;S.ld=D();S.fired={};S.sn[D()]=S.sn[D()]||{...S.st};
+ lvlUp();chkT();save();
+ if(msg)alert('[SYSTEM — '+(bad?'PENALTY':'DAILY REPORT')+']\n'+msg+(bad?'\nPunishment: '+pick():''))}
 /* quest timer: ek time par ek hi quest, time poora hone par hi Done */
-const left=()=>{if(!S.run)return 0;const q=S.q.find(x=>x.id===S.run.id);if(!q){S.run=null;return 0}if(el()<S.run.e0)S.run.e0=el();return q.mins*60000-(el()-S.run.e0)};
+const left=()=>{if(!S.run)return 0;const q=S.q.find(x=>x.id===S.run.id);if(!q){S.run=null;return 0}if(el()<S.run.e0)S.run.e0=el();return mn(q)*60000-(el()-S.run.e0)};
 const fmt=ms=>{ms=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(ms/60)).padStart(2,'0')+':'+String(ms%60).padStart(2,'0')};
-function startQ(id){if(S.run)return toast('Pehle chalta hua quest khatam karo');S.run={id,e0:el()};save();R()}
-function stopQ(){if(!confirm('Quest chhodne par XP -5. Pakka?'))return;S.xp=Math.max(0,S.xp-5);S.run=null;save();R()}
-function finQ(){if(left()>0)return toast('Abhi time bacha hai!');const q=S.q.find(x=>x.id===S.run.id);if(!confirm('Sach bolo: "'+q.t+'" poora kiya?'))return;
- q.dn=D();S.run=null;const x=XP(q);S.coins+=Math.round(x/2);addXP(x,q.c);toast('Quest complete! +'+x+' XP');R()}
-function delQ(id){if(S.run&&S.run.id===id)return;if(confirm('Delete karne par 10 coins katenge. Pakka?')){S.coins=Math.max(0,S.coins-10);S.q=S.q.filter(x=>x.id!==id);save();R()}}
+function startQ(id){if(S.run)return toast('Pehle chalta hua quest khatam karo');S.run={id,e0:el()};if(N){const q=S.q.find(x=>x.id===id);N.timer(mn(q)*60,q.t)}save();R()}
+function stopQ(){if(!confirm('Quest chhodne par XP -5. Pakka?'))return;S.xp=Math.max(0,S.xp-5);bump('WIL',-1);S.run=null;if(N)N.timer(0,'');save();R()}
+function reward(q){const x=XP(q);q.dn=D();S.coins+=Math.round(x/2);addXP(x,q.c);sysT('QUEST CLEARED',q.t+' | +'+x+' XP, +1 '+q.c)}
+function autoChk(){S.q.forEach(q=>{if(q.auto==='inv'&&q.dn!==D()&&invOk(D()))reward(q)})}
+function finQ(){if(left()>0)return toast('Abhi time bacha hai!');const q=S.q.find(x=>x.id===S.run.id);if(!confirm('Sach bolo: "'+q.t+'" poora kiya?'))return;S.run=null;if(N)N.timer(0,'');reward(q);R()}
+function delQ(id){if(S.run&&S.run.id===id)return;if(confirm('Delete karne par 25 coins aur WIL -2. Pakka?')){S.coins=Math.max(0,S.coins-25);bump('WIL',-2);S.q=S.q.filter(x=>x.id!==id);save();R()}}
 /* sheets */
-function sheet(h){const s=$('#sh');s.innerHTML='<div class="bg" onclick="cl()"></div><div class="pn">'+h+'</div>';s.style.display='block'}
+function sheet(h,lock){const s=$('#sh');s.innerHTML='<div class="bg" '+(lock?'':'onclick="cl()"')+'></div><div class="pn">'+h+'</div>';s.style.display='block'}
 const cl=()=>$('#sh').style.display='none';
 let cc='STR';
 function pc(k){cc=k;document.querySelectorAll('.ch').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
-function addQ(){cc='STR';sheet(`<h3>Naya quest</h3><input id="qn" placeholder="Kya karna hai? (jaise Exercise)"><div class="chs">${Object.keys(CAT).map(k=>`<button class="ch${k==='STR'?' on':''}" data-k="${k}" onclick="pc('${k}')">${CAT[k][0]} ${CAT[k][1]}</button>`).join('')}</div><div class="row"><div class="f1"><div class="mu">Kitne minute (kam se kam 5)</div><input id="qm" type="number" value="30"></div><div class="f1"><div class="mu">Alarm time</div><input id="qt" type="time" value="08:00"></div></div><button class="pri full" onclick="saveQ()">Quest banao</button>`)}
-function saveQ(){const t=$('#qn').value.trim();if(!t)return toast('Naam likho');S.q.push({id:Date.now(),t,c:cc,time:$('#qt').value,mins:Math.max(5,parseInt($('#qm').value)||30)});save();cl();R()}
-function fin(type){sheet(`<h3>${type==='in'?'Kamai':'Kharcha'} likho</h3><input id="fa" type="number" inputmode="decimal" placeholder="Kitna paisa?"><input id="fn" placeholder="Kis liye? (salary, khana...)"><button class="${type==='in'?'ok':'bad'} full" onclick="addF('${type}')">Save</button>`)}
-function addF(type){const amt=parseFloat($('#fa').value);if(!amt||amt<=0)return toast('Sahi amount daalo');S.f.push({d:D(),type,amt,note:$('#fn').value.trim()});if(type==='in')addXP(Math.min(30,Math.ceil(amt/100)),'WLT');save();cl();R()}
+const PRE=[['Deep work',120,'INT',40],['Outreach 5 msgs',20,'INF',30],['Workout',45,'STR',20],['Padhai',45,'INT',25],['Meditation',10,'WIL',10],['Walk',20,'STR',12]];
+let qk='M',px=0;
+function pq(i){const p=PRE[i];$('#qn').value=p[0]+' '+p[1]+' min';$('#qm').value=p[1];px=p[3];pc(p[2])}
+function sk(k){qk=k;$('#k0').classList.toggle('pri',k==='M');$('#k1').classList.toggle('pri',k==='S')}
+function addQ(){cc='STR';qk='M';px=0;sheet(`<h3>Naya quest</h3><div class="row"><button id="k0" class="sm f1 pri" onclick="sk('M')">MAIN (roz zaruri)</button><button id="k1" class="sm f1" onclick="sk('S')">SIDE (extra)</button></div><div class="mu">Jaldi chuno:</div><div class="chs">${PRE.map((p,i)=>`<button class="sm" onclick="pq(${i})">${p[0]}</button>`).join('')}</div><input id="qn" placeholder="Ya apna naam likho"><div class="chs">${Object.keys(CAT).map(k=>`<button class="ch${k==='STR'?' on':''}" data-k="${k}" onclick="pc('${k}')">${CAT[k][0]} ${CAT[k][1]}</button>`).join('')}</div><div class="row"><div class="f1"><div class="mu">Kitne minute</div><input id="qm" type="number" value="30"></div><div class="f1"><div class="mu">Alarm time</div><input id="qt" type="time" value="08:00"></div></div><button class="pri full" onclick="saveQ()">Quest banao</button>`)}
+function saveQ(){const t=$('#qn').value.trim();if(!t)return toast('Naam likho');S.q.push({id:Date.now(),k:qk,t,c:cc,time:$('#qt').value,mins:Math.max(5,parseInt($('#qm').value)||30),...(px?{xp:px}:{})});save();cl();R()}
+function addBoss(){cc='INT';const d=new Date();d.setDate(d.getDate()+7);sheet(`<h3>Weekly BOSS</h3><div class="mu">Bada target (jaise MVP launch, pehla customer). Roz sirf 1 step ho sakta hai.</div><input id="bn" placeholder="Boss ka naam"><div class="chs">${Object.keys(CAT).map(k=>`<button class="ch${k==='INT'?' on':''}" data-k="${k}" onclick="pc('${k}')">${CAT[k][0]} ${CAT[k][1]}</button>`).join('')}</div><div class="row"><div class="f1"><div class="mu">Kitne step (3-7)</div><input id="bs" type="number" value="5"></div><div class="f1"><div class="mu">Deadline</div><input id="bd" type="date" value="${d.toLocaleDateString('en-CA')}"></div></div><button class="pri full" onclick="saveBoss()">Boss banao (+200 XP)</button>`)}
+function saveBoss(){const t=$('#bn').value.trim(),st=Math.max(3,Math.min(7,parseInt($('#bs').value)||5)),due=$('#bd').value;if(!t||!due)return toast('Naam aur deadline daalo');if(dayDiff(D(),due)<st-1)return toast('Deadline me '+st+' step ke liye kam din hain');S.q.push({id:Date.now(),k:'B',t,c:cc,steps:st,prog:0,last:'',due,xp:200});save();cl();R()}
+function bossStep(id){const q=S.q.find(x=>x.id===id);if(q.last===D())return toast('Aaj ka step ho chuka. Kal aao.');q.prog++;q.last=D();addXP(20,q.c);
+ if(q.prog>=q.steps){q.fin=D();S.coins+=100;addXP(q.xp,q.c,3);sysT('BOSS DEFEATED',q.t+' | +'+q.xp+' XP')}else sysT('BOSS STEP',q.prog+'/'+q.steps+' | +20 XP');R()}
+function jr(){sheet(`<h3>Journal</h3><div class="mu">Aaj ki 3 seekh</div><input id="j1" placeholder="1"><input id="j2" placeholder="2"><input id="j3" placeholder="3"><div class="mu">Kal ke 3 kaam</div><input id="t1" placeholder="1"><input id="t2" placeholder="2"><input id="t3" placeholder="3"><button class="pri full" onclick="saveJ()">Save</button>`)}
+function saveJ(){const a=['#j1','#j2','#j3','#t1','#t2','#t3'].map(i=>($(i).value||'').trim());if(a.some(x=>x.length<5))return toast('Har box me kam se kam 5 akshar likho');S.jr[D()]={l:a.slice(0,3),t:a.slice(3)};const q=S.q.find(x=>x.auto==='jr');if(q&&q.dn!==D())reward(q);else save();cl();R()}
+const TAUNT=['Duniya intezaar nahi karti. Quest shuru karo.','Kal ka tum ya aaj ka tum, jeet kiski hogi?','Aaram ek karza hai. Aaj chuka do.','Jo aaj nahi karega, wo kal bhi nahi karega.','Compounding sirf unke liye hai jo shuru karte hain.','Bahaane koi nahi sunta. Sirf data dikhta hai.'];
+const HID=[['Kisi mentor ya client ko 1 cold message bhejo','INF',40,15],['Ek faltu subscription ya kharcha band karne ki list banao','CAP',40,10],['30 min bina phone ke deep reading karo','INT',40,30],['Apna ek repetitive kaam automate karne ka plan likho','LEV',40,20],['20 min sirf ek kaam par focus karo, phone door','STL',40,20]];
+function startDay(){const first=S.sd!==D();S.sd=D();
+ if(first&&S.he!==wkKey()&&(new Date().getDay()>=3||Math.random()<.25)){S.he=wkKey();S.hv={d:D(),h:HID[Math.floor(Math.random()*HID.length)],acc:0}}
+ save();const hv=S.hv&&S.hv.d===D()?`<div class="card" style="margin:6px 0"><b>[SYSTEM — HIDDEN EVENT]</b><div>${esc(S.hv.h[0])}</div><div class="mu">+${S.hv.h[2]} XP · +${S.hv.h[1]}</div>${S.hv.acc?'<span class="tag">Accept ho gaya</span>':'<button class="pri full" style="margin-top:8px" onclick="accHV()">Accept</button>'}</div>`:'';
+ sheet(`<h3>[SYSTEM — DAY ${S.t0?dayDiff(S.t0,D())+1:1} ONLINE]</h3><div class="mu">${TAUNT[(new Date().getDate()+S.lvl)%TAUNT.length]}</div>${S.q.filter(q=>q.k!=='B').map(q=>`<div class="it"><span>[${TAG[q.k||'M']}] ${esc(q.t)}</span><span class="mu">${XP(q)} XP</span></div>`).join('')}${hv}<div class="mu">LEVEL ${S.lvl} (${S.xp}/${need()} XP)<br>${ST.map(k=>k+' '+S.st[k]).join(' | ')}</div><button class="pri full" onclick="cl();go('q')">Quest shuru karo</button>`)}
+function accHV(){const h=S.hv.h;if(S.hv.acc)return;S.hv.acc=1;S.q.push({id:Date.now(),k:'S',t:'HIDDEN: '+h[0],c:h[1],mins:h[3],xp:h[2],tmp:D()});save();cl();R();toast('Hidden quest add ho gaya (sirf aaj)')}
+function endDay(){const mains=S.q.filter(q=>req(q,D())),dm=mains.filter(q=>q.dn===D()).length,pct=mains.length?dm/mains.length*100:100,
+ side=S.q.filter(q=>q.k==='S'&&q.dn===D()).length+S.q.filter(q=>q.k==='B'&&q.last===D()).length,bad=S.cl.filter(x=>new Date(x.t).toLocaleDateString('en-CA')===D()).length,
+ v=bad?'Disgraceful':pct>=100&&side>0?'Ascending':pct>=80?'Efficient':pct>=40?'Mediocre':'Disgraceful',
+ line={Ascending:'Tum upar chadh rahe ho. Ruko mat.',Efficient:'Kaam theek hua. Aur tez ho sakte ho.',Mediocre:'Average log, average zindagi.',Disgraceful:'Ye din barbaad hua. Kal iska hisaab chukana hai.'}[v];
+ if(S.ed!==D()){S.ed=D();const b={Ascending:15,Efficient:5}[v]||0;if(b)addXP(b,'WIL');else save()}
+ sheet(`<h3>[SYSTEM — DAY REPORT]</h3><div class="big" style="font-size:34px;text-align:center">${v}</div><div class="mu" style="text-align:center;margin-bottom:8px">${line}</div><div class="it"><span>Main quests</span><b>${dm}/${mains.length}</b></div><div class="it"><span>Side / Boss</span><b>${side}</b></div><div class="it"><span>Aaj ka XP</span><b>${lg(D()).xp}</b></div><div class="it"><span>Cheating</span><b class="${bad?'mi':'pl'}">${bad}</b></div><div class="mu">${ST.map(k=>k+' '+S.st[k]).join(' | ')}</div><button class="pri full" onclick="cl()">Theek hai</button>`)}
+function weekly(){const d=days7(),xpw=d.reduce((a,x)=>a+((S.lg[x]||{}).xp||0),0),miss=d.reduce((a,x)=>a+((S.lg[x]||{}).m||0),0),bk=Object.keys(S.sn).sort().find(x=>x>=d[0]),base=S.sn[bk]||S.st,w=ST.reduce((a,k)=>S.st[k]<S.st[a]?k:a,ST[0]),boss=S.q.find(q=>q.k==='B'),
+ INS={STR:'Body kamzor to dimaag kamzor. Roz workout lock karo.',INT:'Skill hi paisa banati hai. Deep work badhao.',CAP:'Jo paisa invest nahi hota wo gayab hota hai. Kamai ka 30% invest karo.',INF:'Network zero to income ka cap hai. Is hafte 10 outreach messages bhejo.',LEV:'Tumhare paas koi system nahi. Ek kaam automate karo.',WIL:'Khud se kiya wada todna sabse mehnga hai. Adhoore quest band karo.',STL:'Phone tumhara waqt kha raha hai. App lock badhao.'};
+ sheet(`<h3>[SYSTEM — WEEKLY REVIEW]</h3>${bars(ST.map(k=>S.st[k]),ST,'#4dd8ff')}<div class="g4" style="grid-template-columns:repeat(7,1fr)">${ST.map(k=>`<div><b style="font-size:14px">${S.st[k]-base[k]>=0?'+':''}${S.st[k]-base[k]}</b>${k}</div>`).join('')}</div><div class="it"><span>Is hafte XP</span><b>${xpw}</b></div><div class="it"><span>Missed main quests</span><b class="${miss?'mi':'pl'}">${miss}</b></div><div class="it"><span>Streak</span><b>🔥 ${S.streak} (best ${S.best})</b></div><div class="it"><span>Agla BOSS</span><b>${boss?esc(boss.t):'+ Boss banao'}</b></div><div class="mu" style="margin:6px 0"><b>Insight:</b> ${INS[w]}</div><button class="pri full" onclick="cl()">Theek hai</button>`)}
+function sysOnline(){const p=S.pf||{},v=k=>esc(p[k]===undefined?'':p[k]);sheet(`<h3>[SYSTEM — ONLINE]</h3><div class="mu">Profile bharo. System isi se tumhare quest banayega.</div><input id="p1" placeholder="Naam" value="${v('n')}"><div class="row"><input id="p2" type="number" placeholder="Umar" value="${v('age')}"><input id="p7" type="number" placeholder="Roz focus ghante" value="${v('h')}"></div><div class="row"><input id="p3" type="number" placeholder="Mahine ki kamai ₹" value="${v('inc')}"><input id="p4" type="number" placeholder="Savings ₹" value="${v('sav')}"></div><input id="p5" placeholder="Skills (comma se)" value="${v('sk')}"><input id="p6" placeholder="Sabse bada goal (jaise ₹10L net worth)" value="${v('goal')}"><button class="pri full" onclick="saveP()">${S.pf?'Save':'SYSTEM ONLINE'}</button>`,!S.pf)}
+function genQ(h){const dw=Math.max(30,Math.min(120,Math.round(h*60*.4/15)*15));return[
+{id:1,k:'M',t:'Deep work (high-income skill)',c:'INT',time:'10:00',mins:dw,xp:40,sc:1},
+{id:2,k:'M',t:'5 outreach messages (client/mentor)',c:'INF',time:'12:00',mins:20,xp:30,sc:1},
+{id:3,k:'M',t:'Aaj kamai ka 30% invest karo',c:'CAP',auto:'inv',xp:25},
+{id:4,k:'S',t:'Workout 45 min',c:'STR',time:'07:00',mins:45,xp:20,sc:1},
+{id:5,k:'S',t:'Journal: 3 seekh + kal ke 3 kaam',c:'WIL',auto:'jr',time:'21:30',xp:15}]}
+function saveP(){const g=i=>$(i).value.trim(),n=g('#p1');if(!n)return toast('Naam likho');const first=!S.pf;
+ S.pf={n,age:g('#p2'),inc:+g('#p3')||0,sav:+g('#p4')||0,sk:g('#p5'),goal:g('#p6'),h:Math.max(1,+g('#p7')||2)};
+ if(first){ST.forEach(k=>S.st[k]=Math.max(10,S.st[k]||0));S.q=genQ(S.pf.h);S.t0=D();S.sn[D()]={...S.st}}
+ save();cl();R();if(first){sysT('ONLINE',n+', System ab tumhare saath hai.');setTimeout(startDay,700)}}
+let faltu=0;
+function fin(type){faltu=0;const T={in:'Kamai',out:'Kharcha',inv:'Invest'};sheet(`<h3>${T[type]} likho</h3><input id="fa" type="number" inputmode="decimal" placeholder="Kitna paisa?"><input id="fn" placeholder="Kis liye?">${type==='out'?'<div class="row"><button id="fz" class="sm f1 pri" onclick="sf(0)">Zaruri</button><button id="ff" class="sm f1" onclick="sf(1)">Faltu (liability)</button></div>':''}<button class="${type==='in'?'ok':type==='inv'?'pri':'bad'} full" onclick="addF('${type}')">Save</button>`)}
+function sf(v){faltu=v;$('#fz').classList.toggle('pri',!v);$('#ff').classList.toggle('pri',!!v)}
+function addF(type){const amt=parseFloat($('#fa').value);if(!amt||amt<=0)return toast('Sahi amount daalo');S.f.push({d:D(),type,amt,note:$('#fn').value.trim(),lb:type==='out'&&faltu?1:0});
+ if(type==='in')addXP(Math.min(30,Math.ceil(amt/100)),'CAP');else if(type==='inv')addXP(Math.min(40,Math.ceil(amt/150)+5),'CAP',2);else if(faltu){bump('CAP',-2);sysT('PENALTY','Liability kharcha. CAP -2')}
+ save();cl();R()}
 function delF(i){S.f.splice(i,1);save();R()}
-let once=0;
-function addB(){once=0;sheet(`<h3>App lock lagao</h3><select id="ba">${APPS.map(a=>`<option value="${esc(a[1])}|${esc(a[0])}">${esc(a[0])}</option>`).join('')}</select><div class="mu">Jaldi lock (sirf aaj):</div><div class="row"><button class="sm f1" onclick="pre(30)">30 min</button><button class="sm f1" onclick="pre(60)">1 ghanta</button><button class="sm f1" onclick="pre(120)">2 ghanta</button></div><div class="mu">Ya roz ka schedule:</div><div class="row"><div class="f1"><div class="mu">Kab se</div><input id="bf" type="time" value="09:00"></div><div class="f1"><div class="mu">Kab tak</div><input id="bt" type="time" value="18:00"></div></div><button class="pri full" onclick="saveB()">Lock lagao</button>`)}
-function pre(m){once=1;const a=new Date(),b=new Date(a.getTime()+m*60000),h=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');$('#bf').value=h(a);$('#bt').value=h(b);toast('Time set. Ab Lock lagao dabao.')}
-function saveB(){const v=$('#ba').value.split('|');if(!v[0])return;const b={id:Date.now(),pkg:v[0],app:v[1]||v[0],f:$('#bf').value,to:$('#bt').value};if(once)b.once=D();S.b.push(b);save();cl();R()}
+let sel=new Set(),once=0;
+function gs(){sheet(`<h3>Guard ON karne ke 2 step</h3><div class="mu">Step 1: App info me upar 3 dot dabao, phir "Allow restricted settings" dabao.</div><button class="pri full" onclick="N.openAppInfo()">1. App info kholo</button><div class="mu">Step 2: Accessibility me SYSTEM chuno aur ON karo.</div><button class="ok full" onclick="N.openAccess()">2. Accessibility kholo</button><button class="gh full" onclick="cl()">Ho gaya</button>`)}
+function bat(){N.openBattery();S.bat=1;save();R()}
+function fl(){const q=($('#bq').value||'').toLowerCase();$('#bl').innerHTML=APPS.filter(a=>a[0].toLowerCase().includes(q)).slice(0,60).map(a=>`<div class="ap ${sel.has(a[1])?'on':''}" onclick="ts('${a[1]}')"><span>${esc(a[0])}</span><span>${sel.has(a[1])?'✓':''}</span></div>`).join('')}
+function ts(p){sel.has(p)?sel.delete(p):sel.add(p);fl()}
+function so(v){once=v;$('#o0').classList.toggle('pri',!v);$('#o1').classList.toggle('pri',!!v)}
+function addB(){sel=new Set();once=0;sheet(`<h3>App lock lagao</h3><input id="bq" placeholder="App dhundo..." oninput="fl()"><div id="bl" class="lst"></div><div class="mu">Kitni der lock? (abhi se)</div><div class="row"><button class="sm f1" onclick="pre(30)">30m</button><button class="sm f1" onclick="pre(60)">1h</button><button class="sm f1" onclick="pre(120)">2h</button><button class="sm f1" onclick="pre(240)">4h</button></div><div class="mu">Ya apna time:</div><div class="row"><div class="f1"><input id="bf" type="time" value="09:00"></div><div class="f1"><input id="bt" type="time" value="18:00"></div></div><div class="row"><button id="o0" class="sm f1 pri" onclick="so(0)">Roz</button><button id="o1" class="sm f1" onclick="so(1)">Sirf aaj</button></div><button class="pri full" onclick="saveB()">Lock lagao</button>`);fl()}
+function pre(m){so(1);const a=new Date(),b=new Date(a.getTime()+m*60000),h=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');$('#bf').value=h(a);$('#bt').value=h(b);toast('Time set. Ab apps chuno, phir Lock lagao.')}
+function saveB(){if(!sel.size)return toast('Pehle app chuno');const f=$('#bf').value,to=$('#bt').value;if(!f||!to)return toast('Time daalo');APPS.filter(a=>sel.has(a[1])).forEach((a,i)=>{const b={id:Date.now()+i,pkg:a[1],app:a[0],f,to};if(once)b.once=D();S.b.push(b)});save();cl();R();toast('Lock lag gaya 🔒')}
 function delB(id){if(S.b.find(x=>x.id===id&&inWin(x)))return cheat('Active lock hatane ki koshish',30);S.b=S.b.filter(x=>x.id!==id);save();R()}
 const ask=(m,d)=>{const v=prompt(m,d||'');return v===null?null:v.trim()};
 function addR(){const n=ask('Reward ka naam?');if(!n)return;S.r.push({n,c:parseInt(ask('Kitne coins?','50'))||50});save();R()}
@@ -113,37 +180,46 @@ const sumF=(days,type)=>{const l=new Date();l.setDate(l.getDate()-days+1);const 
 function days7(){const a=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);a.push(d.toLocaleDateString('en-CA'))}return a}
 function bars(v,l,col){const mx=Math.max(1,...v),w=300/v.length;return '<svg viewBox="0 0 300 110" width="100%">'+v.map((x,i)=>{const h=x/mx*70;return `<rect x="${i*w+8}" y="${88-h}" width="${w-16}" height="${h}" rx="4" fill="${col}"/><text x="${i*w+w/2}" y="104" font-size="10" fill="#8696b8" text-anchor="middle">${l[i]}</text><text x="${i*w+w/2}" y="${83-h}" font-size="10" fill="#eaf2ff" text-anchor="middle">${Math.round(x)}</text>`}).join('')+'</svg>'}
 /* screens */
-const qc=q=>{const d=q.dn===D(),r=S.run&&S.run.id===q.id,lf=left();
- return `<div class="card ${d?'dn':''}"><div class="row"><div class="em">${CAT[q.c][0]}</div><div class="f1"><b>${esc(q.t)}</b><div class="mu">${q.mins} min · +${XP(q)} XP${q.time?' · ⏰ '+q.time:''}</div></div>${d?'<span class="tag">Done ✓</span>':r?'':`<button class="pri sm" onclick="startQ(${q.id})">Start</button><button class="sm gh" onclick="delQ(${q.id})">✕</button>`}</div>${r?`<div class="run"><div class="tm big">${fmt(lf)}</div>${lf<=0?'<button class="ok full" onclick="finQ()">Maine kar liya ✓</button>':'<div class="mu">Timer khatam hone par Done dabana</div>'}<button class="sm full gh" onclick="stopQ()">Chhod do</button></div>`:''}</div>`};
+const TAG={M:'MAIN',S:'SIDE'};
+const bc=q=>`<div class="card"><div class="row"><div class="em">👹</div><div class="f1"><b>${esc(q.t)}</b><div class="mu"><span class="pill b">BOSS</span> ${q.prog}/${q.steps} step · due ${q.due} · +${q.xp} XP</div></div></div><div class="bar" style="margin:10px 0"><i style="width:${q.prog/q.steps*100}%"></i></div><div class="row"><button class="${q.last===D()?'':'pri'} f1" onclick="bossStep(${q.id})">${q.last===D()?'Aaj ka step ho gaya ✓':'Aaj ka step ✓'}</button><button class="sm gh" onclick="delQ(${q.id})">✕</button></div></div>`;
+const qc=q=>{if(q.k==='B')return bc(q);const d=q.dn===D(),r=S.run&&S.run.id===q.id,lf=left(),au=q.auto;
+ let act='';if(d)act='<span class="tag">Done ✓</span>';else if(au==='inv')act=`<button class="pri sm" onclick="go('m')">Invest</button>`;else if(au==='jr')act=`<button class="pri sm" onclick="jr()">Likho</button>`;else if(!r)act=`<button class="pri sm" onclick="startQ(${q.id})">Start</button><button class="sm gh" onclick="delQ(${q.id})">✕</button>`;
+ const sub=au==='inv'?(()=>{const i=dayF(D(),'in'),v=dayF(D(),'inv');return i?`Target ${Math.round(i*.3)} · invest ${v}`:'Aaj kamai nahi, skip'})():au==='jr'?'3 seekh + kal ke 3 kaam':mn(q)+' min';
+ return `<div class="card ${d?'dn':''}"><div class="row"><div class="em">${CAT[q.c][0]}</div><div class="f1"><b>${esc(q.t)}</b><div class="mu"><span class="pill">${TAG[q.k||'M']}</span> ${sub} · +${XP(q)} XP${q.time?' · ⏰ '+q.time:''}</div></div>${act}</div>${r?`<div class="run"><div class="tm big">${fmt(lf)}</div>${lf<=0?'<button class="ok full" onclick="finQ()">Maine kar liya ✓</button>':'<div class="mu">Timer khatam hone par Done dabana</div>'}<button class="sm full gh" onclick="stopQ()">Chhod do</button></div>`:''}</div>`};
 const V={
-h(){const t=S.q.length,dn=S.q.filter(x=>x.dn===D()).length,bad=S.cl.filter(x=>new Date(x.t).toLocaleDateString('en-CA')===D()).length,
- sc=Math.max(0,Math.min(100,Math.round(dn/Math.max(1,t)*100-bad*15))),ac=S.b.filter(inWin),on=N?N.guardOn():true,rq=S.run&&S.q.find(x=>x.id===S.run.id);
- return `<div class="row sp" style="margin:4px 2px 14px"><div><div class="mu">Rank ${rk()}</div><h1>Level ${S.lvl}</h1></div><div class="coin">🪙 ${S.coins}</div></div>
+h(){const mains=S.q.filter(q=>req(q,D())),dn=mains.filter(q=>q.dn===D()).length,t=mains.length,bad=S.cl.filter(x=>new Date(x.t).toLocaleDateString('en-CA')===D()).length,
+ sc=Math.max(0,Math.min(100,Math.round(dn/Math.max(1,t)*100-bad*15))),ac=S.b.filter(inWin),on=N?N.guardOn():true,rq=S.run&&S.q.find(x=>x.id===S.run.id),tj=S.jr[prevD()];
+ return `<div class="row sp" style="margin:4px 2px 14px"><div><div class="mu">${ttl()} · 🔥 ${S.streak} din streak</div><h1>Level ${S.lvl}</h1></div><div class="coin">🪙 ${S.coins}</div></div>
 <div class="bar"><i style="width:${S.xp/need()*100}%"></i></div><div class="mu" style="margin:4px 2px 14px">${S.xp} / ${need()} XP agle level tak</div>
-${N&&!on&&S.b.length?'<div class="warn" onclick="N.openAccess()">⚠️ Guard OFF hai, lock kaam nahi karega. Yahan dabao aur ON karo.</div>':''}
+<div class="row" style="margin-bottom:12px"><button class="${S.sd===D()?'':'pri'} f1" onclick="startDay()">${S.sd===D()?'Day started ✓':'START DAY'}</button><button class="${S.ed===D()?'':'ok'} f1" onclick="endDay()">${S.ed===D()?'Day closed ✓':'END DAY'}</button></div>
+${N&&!(on&&S.bat&&S.b.length)?`<div class="card"><h3>Setup (3 kaam)</h3><div class="it"><span>${on?'✅':'⬜'} Guard ON karo</span>${on?'':'<button class="sm pri" onclick="gs()">Karo</button>'}</div><div class="it"><span>${S.bat?'✅':'⬜'} Battery restriction hatao</span>${S.bat?'':'<button class="sm pri" onclick="bat()">Karo</button>'}</div><div class="it"><span>${S.b.length?'✅':'⬜'} Pehla app lock lagao</span>${S.b.length?'':'<button class="sm pri" onclick="addB()">Karo</button>'}</div></div>`:''}
 ${ac.length?`<div class="warn2">🔒 ${ac.map(b=>esc(b.app)).join(', ')} abhi band hai</div>`:''}
 ${rq?`<div class="card" onclick="go('q')"><div class="mu">Chal raha hai</div><b>${esc(rq.t)}</b><div class="tm big">${fmt(left())}</div></div>`:''}
-<div class="card row"><div class="ring" style="--p:${sc}"><b>${sc}</b></div><div class="f1"><h3>Aaj ka mission</h3><div class="mu">${dn} / ${t} quest pura · cheating ${bad}</div><div>${sc>=80?'Bahut badhiya, lage raho!':sc>=40?'Aur mehnat chahiye.':'Aaj peeche ho. Quest shuru karo!'}</div></div></div>
-<div class="card"><h3>Aaj ke quest</h3>${S.q.map(q=>`<div class="it" onclick="go('q')"><span class="${q.dn===D()?'dn':''}">${CAT[q.c][0]} ${esc(q.t)}</span><span class="mu">${q.dn===D()?'✓':q.mins+' min'}</span></div>`).join('')}</div>
-<div class="card"><h3>Meri stats</h3><div class="g4"><div><b>${S.st.STR}</b>Body</div><div><b>${S.st.INT}</b>Dimaag</div><div><b>${S.st.VIT}</b>Health</div><div><b>${S.st.WLT}</b>Paisa</div></div></div>
-<div class="card row sp"><span>Aaj kamai <b class="pl">+${sumF(1,'in')}</b></span><span>Kharcha <b class="mi">-${sumF(1,'out')}</b></span></div>`},
-q(){return `<div class="row sp" style="margin:4px 2px 14px"><h1>Quest</h1><button class="pri" onclick="addQ()">+ Naya</button></div>${S.q.map(qc).join('')||'<p class="mu">Koi quest nahi.</p>'}<p class="mu" style="margin:6px 2px">Ek time par sirf ek quest chal sakta hai. Timer khatam hone par hi Done milega. Adhoora chhodne par penalty.</p>`},
+<div class="card row"><div class="ring" style="--p:${sc}"><b>${sc}</b></div><div class="f1"><h3>Aaj ka mission</h3><div class="mu">${dn} / ${t} main quest pura · cheating ${bad}</div><div>${sc>=80?'Bahut badhiya, lage raho!':sc>=40?'Aur mehnat chahiye.':'Aaj peeche ho. Quest shuru karo!'}</div></div></div>
+${tj?`<div class="card"><h3>Aaj ke 3 kaam (kal likhe the)</h3>${tj.t.map(x=>`<div class="it">${esc(x)}</div>`).join('')}</div>`:''}
+<div class="card"><h3>Aaj ke quest</h3>${S.q.filter(q=>q.k!=='B').map(q=>`<div class="it" onclick="go('q')"><span class="${q.dn===D()?'dn':''}">${CAT[q.c][0]} ${esc(q.t)}</span><span class="mu">${q.dn===D()?'✓':TAG[q.k||'M']}</span></div>`).join('')||'<p class="mu">Quest tab me + Naya dabao.</p>'}</div>
+<div class="card"><h3>Stats (0-100)</h3>${ST.map(k=>`<div class="sb"><span>${k}</span><div class="bar"><i style="width:${S.st[k]}%"></i></div><b>${S.st[k]}</b></div>`).join('')}</div>
+<div class="card row sp"><span>Kamai <b class="pl">+${sumF(1,'in')}</b></span><span>Invest <b style="color:var(--ac)">${sumF(1,'inv')}</b></span><span>Kharcha <b class="mi">-${sumF(1,'out')}</b></span></div>`},
+q(){const g=k=>S.q.filter(x=>(x.k||'M')===k),sec=(t,a)=>a.length?`<div class="mu" style="margin:12px 4px 6px">${t}</div>${a.map(qc).join('')}`:'';
+ return `<div class="row sp" style="margin:4px 2px 14px"><h1>Quest</h1><div class="row"><button class="sm" onclick="addBoss()">+ Boss</button><button class="pri" onclick="addQ()">+ Naya</button></div></div>${sec('BOSS · is hafte ka bada target',g('B'))}${sec('MAIN · roz zaruri, miss kiya to penalty',g('M'))}${sec('SIDE · extra XP',g('S'))}<p class="mu" style="margin:10px 2px">Ek time par ek hi quest chalta hai. Timer khatam hone par hi Done milega. Roz START DAY aur END DAY dabao.</p>`},
 l(){const on=N?N.guardOn():false;
  return `<div class="row sp" style="margin:4px 2px 14px"><h1>Lock</h1><button class="pri" onclick="addB()">+ App</button></div>
 <div class="card"><div class="row sp"><div><h3>Guard</h3><div class="mu">Ye ON ho tabhi lock chalta hai</div></div><b class="${on?'pl':'mi'}" style="font-size:20px">${on?'ON':'OFF'}</b></div>
-${N?(on?'':'<button class="pri full" style="margin-top:10px" onclick="N.openAccess()">Guard ON karo</button>')+'<button class="sm full gh" style="margin-top:8px" onclick="N.openBattery()">Battery restriction hatao</button>':'<p class="mu" style="margin-top:8px">Asli lock sirf APK me chalta hai.</p>'}</div>
+${N?(on?'':'<button class="pri full" style="margin-top:10px" onclick="gs()">Guard ON karo</button>')+'<button class="sm full gh" style="margin-top:8px" onclick="N.openBattery()">Battery restriction hatao</button>':'<p class="mu" style="margin-top:8px">Asli lock sirf APK me chalta hai.</p>'}</div>
 <div class="card row sp"><div><b>Strict mode</b><div class="mu">Lock time me Settings bhi band</div></div><button class="${S.strict?'ok':''}" onclick="S.strict=!S.strict;save();R()">${S.strict?'ON':'OFF'}</button></div>
 <div class="card"><h3>Locked apps</h3>${S.b.map(b=>`<div class="it"><div><b>${esc(b.app)}</b> ${inWin(b)?'<span class="mi">· abhi band</span>':''}<div class="mu">${b.f} se ${b.to}${b.once?' · sirf aaj':' · roz'}</div></div><button class="sm gh" onclick="delB(${b.id})">✕</button></div>`).join('')||'<p class="mu">Koi app lock nahi. + App dabao.</p>'}</div>`},
-m(){const c=['Aaj','Hafta','Mahina'],d=[1,7,30][per],i=sumF(d,'in'),o=sumF(d,'out');
- return `<h1 style="margin:4px 2px 14px">Paisa</h1><div class="row" style="margin-bottom:12px"><button class="ok f1" onclick="fin('in')">+ Kamai</button><button class="bad f1" onclick="fin('out')">− Kharcha</button></div>
+m(){const c=['Aaj','Hafta','Mahina'],d=[1,7,30][per],i=sumF(d,'in'),o=sumF(d,'out'),v=sumF(d,'inv'),pc2=i?Math.round(v/i*100):0;
+ return `<h1 style="margin:4px 2px 14px">Paisa</h1><div class="row" style="margin-bottom:12px"><button class="ok f1" onclick="fin('in')">+ Kamai</button><button class="pri f1" onclick="fin('inv')">📈 Invest</button><button class="bad f1" onclick="fin('out')">− Kharcha</button></div>
 <div class="row" style="margin-bottom:12px">${c.map((x,k)=>`<button class="sm f1 ${k===per?'pri':''}" onclick="per=${k};R()">${x}</button>`).join('')}</div>
-<div class="card" style="text-align:center"><div class="mu">Bachat</div><div class="big" style="color:${i-o>=0?'var(--ok)':'var(--bad)'}">${i-o}</div><div class="row sp"><span class="pl">Kamai ${i}</span><span class="mi">Kharcha ${o}</span></div></div>
-<div class="card"><h3>History</h3>${S.f.map((x,k)=>`<div class="it"><div>${esc(x.note||'-')}<div class="mu">${x.d}</div></div><div class="row"><b class="${x.type==='in'?'pl':'mi'}">${x.type==='in'?'+':'-'}${x.amt}</b><button class="sm gh" onclick="delF(${k})">✕</button></div></div>`).reverse().slice(0,25).join('')||'<p class="mu">Abhi koi entry nahi.</p>'}</div>`},
-x(){const d=days7(),l=d.map(x=>x.slice(8)),sf=(x,t)=>S.f.filter(e=>e.d===x&&e.type===t).reduce((a,e)=>a+e.amt,0);
+<div class="card" style="text-align:center"><div class="mu">Bachat (kamai − kharcha)</div><div class="big" style="color:${i-o>=0?'var(--ok)':'var(--bad)'}">${i-o}</div><div class="row sp"><span class="pl">Kamai ${i}</span><span class="mi">Kharcha ${o}</span></div><div class="row sp" style="margin-top:8px"><span>📈 Invest ${v}</span><span class="mu">${pc2}% (target 30%)</span></div><div class="mu" style="margin-top:6px">Total invest ₹${inv()} · Operator title: ₹10000</div></div>
+<div class="card"><h3>History</h3>${S.f.map((x,k)=>`<div class="it"><div>${esc(x.note||'-')}${x.lb?' <span class="mi">(faltu)</span>':''}<div class="mu">${x.d}</div></div><div class="row"><b class="${x.type==='in'?'pl':x.type==='out'?'mi':''}">${x.type==='in'?'+':x.type==='out'?'-':'📈'}${x.amt}</b><button class="sm gh" onclick="delF(${k})">✕</button></div></div>`).reverse().slice(0,25).join('')||'<p class="mu">Abhi koi entry nahi.</p>'}</div>`},
+x(){const d=days7(),l=d.map(x=>x.slice(8)),sf2=(x,t)=>S.f.filter(e=>e.d===x&&e.type===t).reduce((a,e)=>a+e.amt,0),p=S.pf||{};
  return `<h1 style="margin:4px 2px 14px">Aur</h1>
+<div class="card"><div class="row sp"><h3>${esc(p.n||'Player')} · ${ttl()}</h3><button class="sm" onclick="sysOnline()">Edit</button></div><div class="mu">Goal: ${esc(p.goal||'-')}<br>Skills: ${esc(p.sk||'-')} · ${p.h||'-'} ghanta/din</div><div class="chs" style="margin-top:8px">${['Awakened',...S.tt].map(t=>`<span class="pill">${t}</span>`).join('')}</div></div>
+<button class="pri full" style="margin-bottom:12px" onclick="weekly()">WEEKLY REVIEW</button>
 <div class="card"><h3>XP (7 din)</h3>${bars(d.map(x=>(S.lg[x]||{xp:0}).xp),l,'#4dd8ff')}</div>
-<div class="card"><h3>Kamai (7 din)</h3>${bars(d.map(x=>sf(x,'in')),l,'#3ee6a0')}</div>
-<div class="card"><h3>Kharcha (7 din)</h3>${bars(d.map(x=>sf(x,'out')),l,'#ffc857')}</div>
+<div class="card"><h3>Kamai (7 din)</h3>${bars(d.map(x=>sf2(x,'in')),l,'#3ee6a0')}</div>
+<div class="card"><h3>Kharcha (7 din)</h3>${bars(d.map(x=>sf2(x,'out')),l,'#ffc857')}</div>
 <div class="card"><div class="row sp"><h3>Reward shop</h3><button class="sm" onclick="addR()">+ Naya</button></div><div class="mu">Coins: ${S.coins}</div>${S.r.map((r,i)=>`<div class="it"><div><b>${esc(r.n)}</b><div class="mu">${r.c} coins</div></div><div class="row"><button class="sm ok" onclick="buy(${i})">Lo</button><button class="sm gh" onclick="delR(${i})">✕</button></div></div>`).join('')}</div>
 <div class="card"><div class="row sp"><h3>Punishments</h3><button class="sm" onclick="addP()">+ Naya</button></div>${S.p.map((p,i)=>`<div class="it"><span>${esc(p)}</span><button class="sm gh" onclick="delP(${i})">✕</button></div>`).join('')}</div>
 <div class="card"><h3>Cheating record (${S.viol})</h3>${S.cl.slice(-15).reverse().map(x=>`<div class="it"><span class="mi">${esc(x.m)}</span><span class="mu">${new Date(x.t).toLocaleString()}</span></div>`).join('')||'<p class="pl">Abhi tak clean record.</p>'}</div>
@@ -152,7 +228,7 @@ x(){const d=days7(),l=d.map(x=>x.slice(8)),sf=(x,t)=>S.f.filter(e=>e.d===x&&e.ty
 const T=[['h','🏠','Home'],['q','⚔️','Quest'],['l','🔒','Lock'],['m','💰','Paisa'],['x','⚙️','Aur']];
 let tab='h',per=0;
 function go(t){tab=t;R();scrollTo(0,0)}
-function R(){const y=scrollY;$('#app').innerHTML=V[tab]();$('#nv').innerHTML=T.map(t=>`<button class="${t[0]===tab?'on':''}" onclick="go('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join('');scrollTo(0,y)}
+function R(){autoChk();const y=scrollY;$('#app').innerHTML=V[tab]();$('#nv').innerHTML=T.map(t=>`<button class="${t[0]===tab?'on':''}" onclick="go('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join('');scrollTo(0,y)}
 let lm='',cn=0,fd=false;
 function tick(){cn++;
  if(!S.run)fd=false;else{const l=left();document.querySelectorAll('.tm').forEach(e=>e.textContent=fmt(l));if(l<=0&&!fd){fd=true;ping('Timer khatam! Ab Done dabao.');R()}}
@@ -161,7 +237,7 @@ function tick(){cn++;
   S.q.forEach(q=>{const k='q'+q.id;if(q.time===n&&q.dn!==D()&&!S.fired[k]){S.fired[k]=1;ping('ALARM: '+q.t+' ka time ho gaya!')}});
   S.b.forEach(b=>{const k='b'+b.id;if(b.f===n&&!S.fired[k]){S.fired[k]=1;ping(b.app+' ab band hai till '+b.to)}});
   save();R()}}
-guard();roll();sync();R();lm=hm();
+guard();roll();sync();R();lm=hm();if(!S.pf)sysOnline();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){guard();R()}});
 setInterval(tick,1000);
 </script>
